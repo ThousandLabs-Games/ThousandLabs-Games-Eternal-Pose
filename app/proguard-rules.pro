@@ -1,0 +1,3 @@
+-keep class com.thousandlabs.eternalpose.** { *; }
+-keep class rikka.shizuku.** { *; }
+-dontwarn org.jetbrains.annotations.**

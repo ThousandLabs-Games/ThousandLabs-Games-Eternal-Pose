@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EternalPose" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ep_background</item>
+        <item name="android:statusBarColor">@color/ep_background</item>
+        <item name="android:navigationBarColor">@color/ep_background</item>
+        <item name="android:colorAccent">@color/ep_accent</item>
+    </style>
+</resources>
