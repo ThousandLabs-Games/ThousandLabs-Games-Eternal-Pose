@@ -3,9 +3,12 @@
 P=com.thousandlabs.eternalpose
 mkdir -p captures
 adb install -r -g app/build/outputs/apk/release/app-release.apk || exit 1
+adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow
 adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow
+adb shell appops get $P MANAGE_EXTERNAL_STORAGE
 # Décor : dossiers vides, reste d'appli, sauvegardes WhatsApp, doublons, APK, cache
-adb shell mkdir -p "/sdcard/Générateur de clés/Clés/Vieilles" /sdcard/.backups/mgstore /sdcard/Snaptube/Videos /sdcard/Download/Cours /sdcard/Pictures/.thumbnails
+adb shell "mkdir -p '/sdcard/Générateur de clés/Clés/Vieilles'"
+adb shell mkdir -p /sdcard/.backups/mgstore /sdcard/Snaptube/Videos /sdcard/Download/Cours /sdcard/Pictures/.thumbnails
 adb shell mkdir -p /sdcard/Android/media/com.whatsapp/WhatsApp/Databases /sdcard/Android/media/com.whatsapp/WhatsApp/Backups
 adb shell "dd if=/dev/urandom of=/sdcard/Android/media/com.whatsapp/WhatsApp/Databases/msgstore.db.crypt14 bs=1024 count=900 2>/dev/null"
 adb shell "dd if=/dev/urandom of=/sdcard/Android/media/com.whatsapp/WhatsApp/Databases/msgstore-2026-12-24.1.db.crypt14 bs=1024 count=880 2>/dev/null"
