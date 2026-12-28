@@ -32,5 +32,6 @@ Tout fonctionne sur le téléphone. Internet sert uniquement à vérifier les mi
 
 ## Nouveautés
 
+- **Espace de stockage** : capacité et espace libre comptés comme Android et Files de Google (unités décimales).
 - **Interface et icônes** : emploi du temps des icônes réglable, changement en arrière-plan plus fiable (comme les autres applis Thousand Labs), vue en grille, accueil et nettoyage redessinés.
 - **1.0** : première version.

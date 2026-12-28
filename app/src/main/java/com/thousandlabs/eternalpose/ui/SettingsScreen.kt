@@ -221,6 +221,8 @@ val GUIDE = listOf(
         "Si la galerie ou les fenêtres d'enregistrement ne montrent pas un dossier à jour, ouvrez-le puis menu › « Faire relire ce dossier par Android ».",
     "L'icône qui change avec l'heure" to
         "Quatre icônes se relaient toutes seules, même si vous n'ouvrez pas l'appli : matin dès 6 h, midi dès 12 h, soir dès 18 h, nuit dès 21 h. Dans Réglages › Icône de l'appli, vous pouvez changer les heures et l'ordre des icônes, ajouter des plages ou garder une seule icône. Le changement ne se fait jamais pendant que vous utilisez l'appli. Sur un Tecno, autorisez l'appli en arrière-plan (bouton dans le même écran) pour que l'icône change bien à l'heure.",
+    "Pourquoi l'espace affiché correspond à Files" to
+        "Eternal Pose compte comme Android et Files de Google : 1 Go = 1 000 000 000 octets, et la capacité inclut la partie réservée au système. Certaines applis comptent 1 Go = 1 073 741 824 octets, ce qui affiche environ 7 % de moins pour la même place.",
     "Confidentialité" to
         "Eternal Pose fonctionne entièrement sur le téléphone. Internet sert seulement à vérifier les mises à jour sur GitHub. Aucune publicité, aucune donnée envoyée.",
 )

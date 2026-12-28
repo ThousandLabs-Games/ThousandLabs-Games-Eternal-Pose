@@ -173,10 +173,19 @@ object FileOps {
         }
     }
 
-    fun storage(): Pair<Long, Long> = runCatching {
-        val s = StatFs(rootPath)
-        s.totalBytes to s.availableBytes
-    }.getOrDefault(0L to 0L)
+    /**
+     * Capacité et espace libre, comptés comme Android et Files de Google : la capacité totale de la mémoire
+     * (système compris, arrondie comme sur la boîte du téléphone) et l'espace réellement libre.
+     */
+    fun storage(): Pair<Long, Long> {
+        val ctx = appContext
+        if (ctx != null) runCatching {
+            val ssm = ctx.getSystemService(android.app.usage.StorageStatsManager::class.java)
+            val uuid = android.os.storage.StorageManager.UUID_DEFAULT
+            return ssm.getTotalBytes(uuid) to ssm.getFreeBytes(uuid)
+        }
+        return runCatching { val s = StatFs(rootPath); s.totalBytes to s.availableBytes }.getOrDefault(0L to 0L)
+    }
 
     fun uniqueTarget(dir: File, name: String): File {
         var t = File(dir, name)
@@ -337,11 +346,12 @@ object FileOps {
 
     var appContext: Context? = null
 
+    /** Tailles en unités décimales (1 Go = 1 000 000 000 octets), comme Android, Files de Google et les fabricants. */
     fun formatSize(b: Long): String {
-        if (b < 1024) return "$b o"
+        if (b < 1000) return "$b o"
         val units = listOf("Ko", "Mo", "Go", "To")
-        var v = b / 1024.0; var i = 0
-        while (v >= 1024 && i < units.lastIndex) { v /= 1024; i++ }
+        var v = b / 1000.0; var i = 0
+        while (v >= 1000 && i < units.lastIndex) { v /= 1000; i++ }
         return if (v >= 100) "%.0f %s".format(v, units[i]) else "%.1f %s".format(v, units[i]).replace('.', ',')
     }
 
