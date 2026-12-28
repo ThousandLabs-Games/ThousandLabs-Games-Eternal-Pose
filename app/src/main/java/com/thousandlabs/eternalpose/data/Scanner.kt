@@ -13,7 +13,7 @@ object Scanner {
     enum class Category(val title: String, val text: String) {
         GHOSTS("Dossiers fantômes", "Dossiers et fichiers supprimés que l'index d'Android croit encore présents. Ce sont eux qui s'affichent encore quand vous enregistrez un fichier. Le nettoyage retire seulement ces entrées de l'index : aucun fichier n'est touché."),
         EMPTY("Dossiers vides", "Dossiers qui ne contiennent aucun fichier. Les dossiers standard d'Android sont exclus, car il les recrée."),
-        LEFTOVERS("Restes d'applis désinstallées", "Dossiers créés par des applis qui ne sont plus sur votre téléphone."),
+        LEFTOVERS("Restes d'applis désinstallées", "Dossiers créés par des applis qui ne sont plus sur votre téléphone. Ceux qui pèsent lourd ou qui sont dans Android/media peuvent contenir vos photos : ils ne sont pas présélectionnés."),
         JUNK("Miniatures, caches et fichiers temporaires", "Tout se recrée si besoin : aucune perte."),
         WHATSAPP("Anciennes sauvegardes WhatsApp", "Copies datées de vos discussions. La sauvegarde la plus récente n'est jamais proposée."),
         APK("Installateurs d'applis (APK)", "Fichiers d'installation. Ceux dont l'appli est déjà installée sont présélectionnés."),
@@ -195,7 +195,9 @@ object Scanner {
             }
             if (reason != null) {
                 val size = FileOps.sizeOf(d)
-                out += Item(d.absolutePath, d.name, "$reason · ${FileOps.formatSize(size)}", size, true, true)
+                // Android/media garde souvent des photos et vidéos : jamais présélectionné, comme les gros restes
+                val pre = !rel.startsWith("android/media/") && size < 20L * 1024 * 1024
+                out += Item(d.absolutePath, d.name, "$reason · ${FileOps.formatSize(size)}", size, true, pre)
             }
         }
         return out.sortedByDescending { it.size }

@@ -29,9 +29,12 @@ object Apps {
         loaded = true
     }
 
+    /** Faux si Android n'a presque rien renvoyé : on ne parle alors jamais d'appli désinstallée. */
+    fun reliable(): Boolean { load(); return cache.size >= 15 }
+
     fun all(): Collection<App> { load(); return cache.values }
     fun get(pkg: String): App? { load(); return cache[pkg] }
-    fun isInstalled(pkg: String): Boolean { load(); return cache.containsKey(pkg) }
+    fun isInstalled(pkg: String): Boolean { load(); return cache.containsKey(pkg) || cache.size < 15 }
     fun icon(pkg: String): Drawable? = runCatching { pm.getApplicationIcon(pkg) }.getOrNull()
 
     /** Nom lisible d'un identifiant d'appli, même désinstallée (ex. com.whatsapp → WhatsApp). */
