@@ -150,7 +150,9 @@ fun HomeScreen(onOpenFolder: (String) -> Unit, onCleanup: () -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text("${FileOps.formatSize(gain)} à récupérer sans risque", style = MaterialTheme.typography.titleMedium)
-                        Text("${r.categories[Scanner.Category.EMPTY]?.size ?: 0} dossiers vides, ${r.categories[Scanner.Category.LEFTOVERS]?.size ?: 0} restes d'applis, $ghosts dossier${if (ghosts > 1) "s" else ""} fantôme${if (ghosts > 1) "s" else ""}",
+                        val ne = r.categories[Scanner.Category.EMPTY]?.size ?: 0
+                        val nl = r.categories[Scanner.Category.LEFTOVERS]?.size ?: 0
+                        Text("$ne dossier${if (ne > 1) "s" else ""} vide${if (ne > 1) "s" else ""}, $nl reste${if (nl > 1) "s" else ""} d'applis, $ghosts fantôme${if (ghosts > 1) "s" else ""}",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = onCleanup) { Text("Voir") }

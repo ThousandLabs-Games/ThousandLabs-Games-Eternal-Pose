@@ -7,7 +7,7 @@ enum class Verdict(val label: String, val short: String) {
     KEEP("À garder : utilisé par Android ou par une appli installée", "Système"),
     PERSONAL("Vos fichiers : à vous de décider", "Personnel"),
     CAUTION("Prudence : vérifiez avant de supprimer", "Prudence"),
-    SAFE("Sans risque : peut être supprimé, il se recrée si besoin", "Supprimable"),
+    SAFE("Sans risque : peut être supprimé", "Supprimable"),
     LEFTOVER("Reste d'une appli désinstallée : peut être supprimé", "Reste d'appli"),
     EMPTY("Dossier vide : peut être supprimé", "Vide"),
     UNKNOWN("Origine inconnue : regardez son contenu avant de décider", "Inconnu"),
@@ -199,8 +199,12 @@ object Knowledge {
     /** Étiquette courte sous le nom, dans la liste. */
     fun quickLabel(e: Entry): Pair<String, Verdict>? {
         if (e.isDir) {
-            if (e.childCount == 0) return "Vide" to Verdict.EMPTY
-            val kn = known(e.path, true) ?: return null
+            val kn = known(e.path, true)
+            if (e.childCount == 0 || e.emptyTree) {
+                if (kn?.verdict == Verdict.KEEP) return "Standard" to Verdict.KEEP
+                return (if (e.childCount == 0) "Vide" else "Que des dossiers vides") to Verdict.EMPTY
+            }
+            if (kn == null) return null
             return when (kn.verdict) {
                 Verdict.LEFTOVER -> "Reste de ${kn.title}" to kn.verdict
                 Verdict.SAFE -> kn.title to kn.verdict

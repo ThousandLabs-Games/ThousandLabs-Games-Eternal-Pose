@@ -28,6 +28,7 @@ data class Entry(
     val modified: Long,
     val childCount: Int = -1,
     val viaShizuku: Boolean = false,
+    val emptyTree: Boolean = false,
 ) {
     val hidden get() = name.startsWith(".")
     val ext get() = if (isDir) "" else name.substringAfterLast('.', "").lowercase()
@@ -103,8 +104,9 @@ object FileOps {
             .filter { showHidden || !it.name.startsWith(".") }
             .map { c ->
                 val isDir = c.isDirectory
-                Entry(c.absolutePath, c.name, isDir, if (isDir) 0L else c.length(), c.lastModified(),
-                    if (isDir) (c.list()?.size ?: -1) else -1)
+                val count = if (isDir) (c.list()?.size ?: -1) else -1
+                Entry(c.absolutePath, c.name, isDir, if (isDir) 0L else c.length(), c.lastModified(), count,
+                    emptyTree = isDir && count in 1..6 && isEffectivelyEmpty(c, 34))
             }.toList()
     }
 

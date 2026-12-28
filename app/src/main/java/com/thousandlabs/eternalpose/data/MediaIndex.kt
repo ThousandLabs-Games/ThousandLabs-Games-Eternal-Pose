@@ -61,7 +61,7 @@ object MediaIndex {
                 val parentExists = existsCache.getOrPut(parent) { File(parent).exists() }
                 if (parentExists && File(p).exists()) continue
                 // remonte jusqu'au premier dossier disparu, pour regrouper
-                var top = if (parentExists) parent else parent
+                var top = p
                 if (!parentExists) {
                     var cur = parent
                     while (true) {

@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -54,6 +55,7 @@ import com.thousandlabs.eternalpose.ui.HomeScreen
 import com.thousandlabs.eternalpose.ui.SettingsScreen
 import com.thousandlabs.eternalpose.ui.Toasts
 import com.thousandlabs.eternalpose.ui.TrashScreen
+import com.thousandlabs.eternalpose.ui.isDark
 import com.thousandlabs.eternalpose.update.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -101,6 +103,12 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Root() {
+        val dark = isDark()
+        LaunchedEffect(dark) {
+            val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+            enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        }
         if (!access.value) { AccessScreen { askAccess() }; return }
         val snack = remember { SnackbarHostState() }
         val msg = Toasts.message.value

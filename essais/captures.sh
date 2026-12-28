@@ -53,6 +53,7 @@ adb shell am start -W -n $P/.MainActivity; sleep 4; cap accueil
 tap "Analyser le stockage"; sleep 25; cap accueil_analyse
 adb shell input swipe 540 1800 540 600 400; sleep 1; cap accueil_bas
 tap "Fichiers"; sleep 2; cap fichiers
+tap "Fiche" 6; sleep 3; cap fiche_generateur; retour
 tap "Fiche" 0; sleep 3; cap fiche_1; retour
 adb shell input swipe 540 1800 540 700 400; sleep 1; cap fichiers_bas
 tap "Générateur de clés"; sleep 1; tap "Stockage"; sleep 1
@@ -65,8 +66,9 @@ tap "Nettoyer"; sleep 2; cap nettoyer
 tap "Dossiers fantômes"; sleep 1; cap fantomes
 tap "Dossiers vides"; sleep 1; cap vides
 adb shell input swipe 540 1800 540 700 400; sleep 1; cap nettoyer_bas
-tap "Nettoyer" 1; sleep 1; cap confirmer
-tap "Nettoyer" 2; sleep 6; cap nettoye
+tap "Nettoyer" 0; sleep 1; cap confirmer
+tap "Nettoyer" -1; sleep 6; cap nettoye
+tap "Fichiers"; sleep 1; tap "Stockage"; sleep 1; cap apres_nettoyage
 tap "Corbeille"; sleep 1; cap corbeille
 tap "Réglages"; sleep 1; cap reglages
 tap "Sombre"; sleep 1; tap "Accueil"; sleep 1; cap accueil_sombre
