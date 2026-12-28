@@ -54,6 +54,7 @@ object Trash {
     suspend fun remove(paths: List<String>, forceForever: Boolean = false): Int {
         var n = 0
         for (p in paths) {
+            if (FileOps.isProtected(p)) continue
             val ok = if (Prefs.useTrash.value && !forceForever && !FileOps.isRestricted(p) && !p.startsWith(dir.absolutePath)) {
                 moveToTrash(p)
             } else FileOps.deleteForever(p)

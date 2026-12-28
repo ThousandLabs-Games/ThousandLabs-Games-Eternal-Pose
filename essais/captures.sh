@@ -8,7 +8,8 @@ adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow
 adb shell appops get $P MANAGE_EXTERNAL_STORAGE
 # Décor : dossiers vides, reste d'appli, sauvegardes WhatsApp, doublons, APK, cache
 adb shell "mkdir -p '/sdcard/Générateur de clés/Clés/Vieilles'"
-adb shell mkdir -p /sdcard/.backups/mgstore /sdcard/Snaptube/Videos /sdcard/Download/Cours /sdcard/Pictures/.thumbnails
+adb shell mkdir -p /sdcard/.backups/mgstore /sdcard/Documents/Projet/Logs /sdcard/Documents/Projet/Temp
+adb shell "echo important > /sdcard/Documents/Projet/Logs/rapport.txt; echo important > /sdcard/Documents/Projet/Temp/brouillon.txt; echo journal > /sdcard/Documents/Projet/notes.log" /sdcard/Snaptube/Videos /sdcard/Download/Cours /sdcard/Pictures/.thumbnails
 adb shell mkdir -p /sdcard/Android/media/com.whatsapp/WhatsApp/Databases /sdcard/Android/media/com.whatsapp/WhatsApp/Backups
 adb shell "dd if=/dev/urandom of=/sdcard/Android/media/com.whatsapp/WhatsApp/Databases/msgstore.db.crypt14 bs=1024 count=900 2>/dev/null"
 adb shell "dd if=/dev/urandom of=/sdcard/Android/media/com.whatsapp/WhatsApp/Databases/msgstore-2026-12-24.1.db.crypt14 bs=1024 count=880 2>/dev/null"
@@ -76,4 +77,7 @@ tap "Fichiers"; sleep 1; cap fichiers_sombre
 adb logcat -d -v brief AndroidRuntime:E *:S | tail -200 > captures/journal.txt
 adb shell pidof $P >> captures/journal.txt
 adb shell ls -la /sdcard/ >> captures/journal.txt
+echo "--- fichiers de l'utilisateur après nettoyage (doivent rester) ---" >> captures/journal.txt
+adb shell ls -R /sdcard/Documents/Projet >> captures/journal.txt 2>&1
+adb shell ls -d /sdcard/Android /sdcard/Android/media >> captures/journal.txt 2>&1
 true

@@ -14,7 +14,7 @@ object Scanner {
         GHOSTS("Dossiers fantômes", "Dossiers et fichiers supprimés que l'index d'Android croit encore présents. Ce sont eux qui s'affichent encore quand vous enregistrez un fichier. Le nettoyage retire seulement ces entrées de l'index : aucun fichier n'est touché."),
         EMPTY("Dossiers vides", "Dossiers qui ne contiennent aucun fichier. Les dossiers standard d'Android sont exclus, car il les recrée."),
         LEFTOVERS("Restes d'applis désinstallées", "Dossiers créés par des applis qui ne sont plus sur votre téléphone. Ceux qui pèsent lourd ou qui sont dans Android/media peuvent contenir vos photos : ils ne sont pas présélectionnés."),
-        JUNK("Miniatures, caches et fichiers temporaires", "Tout se recrée si besoin : aucune perte."),
+        JUNK("Miniatures, caches et fichiers temporaires", "Miniatures et corbeille de la galerie sont effacées directement ; le reste passe par la corbeille par précaution."),
         WHATSAPP("Anciennes sauvegardes WhatsApp", "Copies datées de vos discussions. La sauvegarde la plus récente n'est jamais proposée."),
         APK("Installateurs d'applis (APK)", "Fichiers d'installation. Ceux dont l'appli est déjà installée sont présélectionnés."),
         LARGE("Gros fichiers", "Fichiers de plus de 50 Mo, du plus gros au plus petit. Rien n'est présélectionné."),
@@ -25,6 +25,8 @@ object Scanner {
     data class Item(
         val path: String, val title: String, val subtitle: String, val size: Long,
         val isDir: Boolean, val preselected: Boolean, val group: Int = -1,
+        /** Effacé sans passer par la corbeille : seulement ce qui se recrée tout seul (miniatures, corbeille de la galerie). */
+        val direct: Boolean = false,
     )
 
     data class Result(
@@ -45,7 +47,11 @@ object Scanner {
         "android", "dcim", "pictures", "movies", "music", "download", "documents", "podcasts", "ringtones",
         "alarms", "notifications", "audiobooks", "recordings", ".eternalpose", "dcim/camera", "dcim/screenshots", "pictures/screenshots",
     )
-    private val junkNames = setOf(".thumbnails", ".thumbs", "cache", ".cache", "temp", "tmp", ".tmp", "log", "logs", ".statusthumbs", ".shared", ".trash")
+    // dossiers cachés reconnus partout ; noms ordinaires (cache, logs…) seulement dans les dossiers d'applis,
+    // pour ne jamais toucher un dossier « Logs » ou « Temp » créé par l'utilisateur
+    private val thumbNames = setOf(".thumbnails", ".thumbs", ".statusthumbs", ".stickerthumbs")
+    private val dottedJunk = thumbNames + setOf(".cache", ".tmp", ".shared", ".trash")
+    private val plainJunk = setOf("cache", "temp", "tmp", "log", "logs")
     private val waOld = Regex("""msgstore-\d{4}-\d{2}-\d{2}\..*""")
     private const val LARGE = 50L * 1024 * 1024
     private const val MONTHS6 = 183L * 86_400_000L
@@ -114,7 +120,8 @@ object Scanner {
         if (depth <= 2 && acc.files % 50 == 0) progress.value = if (rel.isEmpty()) "Stockage interne" else rel
         val inTrash = relLow.startsWith(".eternalpose")
         val dirNameLow = dir.name.lowercase()
-        val isJunkDir = depth > 0 && dirNameLow in junkNames && !relLow.startsWith("android/data")
+        val inAppMedia = relLow.startsWith("android/media/")
+        val isJunkDir = depth > 0 && !inTrash && (dirNameLow in dottedJunk || (dirNameLow in plainJunk && inAppMedia))
         var hasFile = false
         var junkSize = 0L
         val topKey = rel.substringBefore('/').ifEmpty { null }
@@ -143,10 +150,12 @@ object Scanner {
                 val path = k.absolutePath
                 val age = acc.now - k.lastModified()
                 when {
-                    nameLow.startsWith(".trashed-") -> acc.junk += Item(path, k.name.removePrefix(".trashed-").substringAfter('-'), "Corbeille de la galerie · ${FileOps.displayPath(dir.absolutePath)}", len, false, true)
+                    nameLow.startsWith(".trashed-") -> acc.junk += Item(path, k.name.removePrefix(".trashed-").substringAfter('-'), "Corbeille de la galerie · ${FileOps.displayPath(dir.absolutePath)}", len, false, true, direct = true)
                     nameLow.startsWith(".pending-") && age > 86_400_000L -> acc.junk += Item(path, k.name, "Enregistrement resté bloqué · ${FileOps.displayPath(dir.absolutePath)}", len, false, true)
-                    nameLow.startsWith("thumbdata") || nameLow.endsWith(".tmp") || nameLow.endsWith(".part") || nameLow.endsWith(".crdownload") || nameLow.endsWith(".log") ->
+                    nameLow.startsWith("thumbdata") -> acc.junk += Item(path, k.name, "Miniatures de la galerie · ${FileOps.displayPath(dir.absolutePath)}", len, false, true, direct = true)
+                    nameLow.endsWith(".tmp") || nameLow.endsWith(".part") || nameLow.endsWith(".crdownload") ->
                         acc.junk += Item(path, k.name, "Fichier temporaire · ${FileOps.displayPath(dir.absolutePath)}", len, false, true)
+                    nameLow.endsWith(".log") -> acc.junk += Item(path, k.name, "Journal · ${FileOps.displayPath(dir.absolutePath)}", len, false, inAppMedia)
                     waOld.matches(nameLow) ->
                         acc.wa += Item(path, k.name, "Sauvegarde du ${FileOps.formatDay(k.lastModified())}", len, false, true)
                     nameLow.endsWith(".apk") -> {
@@ -165,7 +174,7 @@ object Scanner {
         }
         if (isJunkDir && junkSize > 0) {
             acc.junk += Item(dir.absolutePath, Knowledge.known(dir.absolutePath, true)?.title ?: dir.name,
-                FileOps.displayPath(dir.absolutePath), junkSize, true, true)
+                FileOps.displayPath(dir.absolutePath), junkSize, true, true, direct = dirNameLow in thumbNames)
         }
         if (!hasFile && depth > 0 && relLow !in standard && !inTrash && !relLow.startsWith("android")) {
             // seul le plus haut dossier vide est proposé : on retire ses sous-dossiers déjà ajoutés

@@ -53,8 +53,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** Catégories effacées directement : rien à perdre, la corbeille ne ferait que garder de la place prise. */
-private val direct = setOf(Category.EMPTY, Category.JUNK)
+/** Effacés directement : dossiers vides et éléments marqués « direct » (miniatures), rien à perdre. */
+private val direct = setOf(Category.EMPTY)
 
 @Composable
 fun CleanupScreen(onOpenFolder: (String) -> Unit) {
@@ -141,6 +141,7 @@ fun CleanupScreen(onOpenFolder: (String) -> Unit) {
                                         when {
                                             cat == Category.GHOSTS -> "Effet : entrées retirées de l'index, aucun fichier touché."
                                             cat in direct -> "Effet : supprimés directement (rien à perdre)."
+                                            cat == Category.JUNK -> "Effet : miniatures effacées directement, le reste mis à la corbeille."
                                             Prefs.useTrash.value -> "Effet : mis à la corbeille."
                                             else -> "Effet : supprimés définitivement (corbeille désactivée)."
                                         },
@@ -193,7 +194,7 @@ fun CleanupScreen(onOpenFolder: (String) -> Unit) {
     if (confirm) {
         ConfirmDialog(
             "Nettoyer ${sel.size} élément${if (sel.size > 1) "s" else ""} ?",
-            "Les dossiers vides et les caches sont effacés directement. " +
+            "Les dossiers vides et les miniatures sont effacés directement. " +
                 (if (Prefs.useTrash.value) "Le reste va à la corbeille, où vous pourrez le restaurer pendant ${Prefs.trashDays.value} jours." else "Le reste est supprimé définitivement (corbeille désactivée).") +
                 " Les dossiers fantômes sont seulement retirés de l'index d'Android.",
             "Nettoyer", danger = true,
@@ -209,7 +210,7 @@ fun CleanupScreen(onOpenFolder: (String) -> Unit) {
                         if (ghosts.isNotEmpty()) { busy = "Nettoyage de l'index d'Android…"; MediaIndex.clean(ghosts); done += ghostSel }
                         // 2. sans perte : effacement direct
                         busy = "Suppression des dossiers vides et caches…"
-                        val directPaths = direct.flatMap { byCat[it].orEmpty() }.map { it.path }.distinct()
+                        val directPaths = (direct.flatMap { byCat[it].orEmpty() } + byCat.values.flatten().filter { it.direct }).map { it.path }.distinct()
                         directPaths.forEach { if (FileOps.deleteForever(it)) done += it }
                         // 3. le reste : corbeille
                         busy = "Mise à la corbeille…"

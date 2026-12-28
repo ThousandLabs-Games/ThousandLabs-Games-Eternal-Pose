@@ -418,8 +418,10 @@ fun ExplorerScreen(onOpenSettings: () -> Unit) {
             selection.clear()
             run("Suppression…") {
                 val n = Trash.remove(list.map { it.path })
+                val prot = list.count { FileOps.isProtected(it.path) }
                 withContext(Dispatchers.Main) {
-                    Toasts.show("$n élément${if (n > 1) "s" else ""} " + if (forever) "supprimé${if (n > 1) "s" else ""}" else "mis à la corbeille")
+                    Toasts.show(if (prot > 0) "Dossier indispensable à Android : il n'a pas été supprimé."
+                        else "$n élément${if (n > 1) "s" else ""} " + if (forever) "supprimé${if (n > 1) "s" else ""}" else "mis à la corbeille")
                 }
             }
         }

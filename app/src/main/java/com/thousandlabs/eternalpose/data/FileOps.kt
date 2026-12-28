@@ -87,6 +87,13 @@ object FileOps {
             }
     }
 
+    /** Dossiers dont dépend tout le téléphone : jamais supprimés, déplacés ni renommés. */
+    fun isProtected(path: String): Boolean {
+        val p = path.trimEnd('/')
+        if (p == rootPath || !p.startsWith(rootPath)) return true
+        return relative(p).lowercase() in setOf("android", "android/data", "android/media", "android/obb", ".eternalpose", ".eternalpose/corbeille")
+    }
+
     /** Dossiers que seul Shizuku peut lire depuis Android 11. */
     fun isRestricted(path: String): Boolean {
         val rel = relative(path).lowercase()
@@ -192,7 +199,7 @@ object FileOps {
     }
 
     fun rename(path: String, newName: String): File? {
-        if (!validName(newName)) return null
+        if (!validName(newName) || isProtected(path)) return null
         val src = File(path)
         val dst = File(src.parentFile, newName.trim())
         if (dst.exists()) return null
@@ -210,6 +217,7 @@ object FileOps {
         for (p in paths) {
             currentCoroutineContext().ensureActive()
             val src = File(p)
+            if (move && isProtected(p)) continue
             if (dest.absolutePath == src.absolutePath || dest.absolutePath.startsWith(src.absolutePath + "/")) continue
             onProgress(src.name)
             val target = uniqueTarget(dest, src.name)
@@ -244,6 +252,7 @@ object FileOps {
 
     /** Suppression définitive. */
     fun deleteForever(path: String): Boolean {
+        if (isProtected(path)) return false
         if (isRestricted(path) && ShizukuBridge.ready()) return ShizukuBridge.delete(path)
         val f = File(path)
         val ok = f.deleteRecursively() || !f.exists()
@@ -303,7 +312,7 @@ object FileOps {
     fun openIntent(context: Context, f: File): Intent {
         val uri = uriFor(context, f)
         return Intent(Intent.ACTION_VIEW).setDataAndType(uri, mimeOf(f.name))
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
     fun shareIntent(context: Context, files: List<File>): Intent {

@@ -35,7 +35,7 @@ Sources : `app/src/main/java/com/thousandlabs/eternalpose/` (abrégé `K/`).
 - Ne jamais renommer une clé de `Prefs` ni le fichier `corbeille.json` : réglages et corbeille seraient perdus.
 - Android/data et Android/obb : `listFiles()` renvoie vide sans Shizuku ; tout passe par `ShizukuBridge` quand il est prêt. Les suppressions y sont définitives.
 - La corbeille est sur le stockage partagé (`.EternalPose/Corbeille`, avec `.nomedia`) pour que la mise à la corbeille soit un simple renommage.
-- Les catégories `EMPTY` et `JUNK` sont effacées directement (`direct` dans Cleanup.kt) ; les dossiers fantômes ne touchent que l'index.
+- Effacés sans corbeille : catégorie `EMPTY` et éléments `direct = true` (miniatures, corbeille de la galerie). Les dossiers « cache, temp, logs » ordinaires ne sont proposés que dans Android/media. `FileOps.isProtected` bloque suppression, déplacement et renommage de la racine et d'Android/…'.
 - Pas de compilation possible dans l'espace de travail de Claude (pas de SDK Android) : passer par une branche `test/...`.
 
 ## Compilation et publication
