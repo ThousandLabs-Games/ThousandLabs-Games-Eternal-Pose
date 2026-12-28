@@ -18,6 +18,7 @@ class EternalPoseApp : Application(), ImageLoaderFactory {
         Apps.init(this)
         Trash.init(this)
         ShizukuBridge.init(this)
+        runCatching { com.thousandlabs.eternalpose.data.IconSwitcher.schedule(this) }
     }
 
     /** Miniatures des photos et des vidéos dans la liste. */

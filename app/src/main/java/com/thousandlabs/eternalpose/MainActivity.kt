@@ -88,10 +88,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.thousandlabs.eternalpose.data.IconSwitcher.appVisible = true
         access.value = FileOps.hasAllFilesAccess() && legacyGranted()
         ShizukuBridge.refresh()
         Updater.onAppResumed(this)
         if (access.value) Explorer.reload()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        com.thousandlabs.eternalpose.data.IconSwitcher.appVisible = false
+        if (!isChangingConfigurations) com.thousandlabs.eternalpose.data.IconSwitcher.apply(this)
     }
 
     private fun askAccess() {

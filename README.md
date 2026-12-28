@@ -18,6 +18,7 @@ Dernière version : [Releases](https://github.com/ThousandLabs-Games/ThousandLab
 - **Explorateur complet** : copier, déplacer, renommer, compresser et extraire des ZIP, partager, ouvrir avec, recherche, tri, favoris, fichiers cachés.
 - **Corbeille** avec restauration, effacée après 7, 30 ou 90 jours.
 - **Android/data et Android/obb** avec Shizuku (facultatif).
+- Quatre icônes (matin, midi, soir, nuit) qui changent toutes seules selon l'heure, ou une icône fixe au choix.
 - Thème clair, sombre ou automatique. Chaque fonction importante peut être désactivée dans les réglages.
 
 ## Shizuku (facultatif)

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,6 +68,23 @@ fun SettingsScreen() {
                 SwitchRow("Fichiers cachés", Prefs.showHidden.value, "Affiche les éléments dont le nom commence par un point") { Prefs.update(Prefs.showHidden, "show_hidden", it) }
                 SwitchRow("Taille des dossiers", Prefs.folderSizes.value, "Calcule la taille de chaque dossier dans la liste (un peu plus lent)") { Prefs.update(Prefs.folderSizes, "folder_sizes", it) }
                 SwitchRow("Fiches explicatives", Prefs.explanations.value, "Étiquettes sous les dossiers et bouton de fiche « qu'est-ce que c'est ? »") { Prefs.update(Prefs.explanations, "explanations", it) }
+            }
+        }
+
+        SectionTitle("Icône de l'appli")
+        Panel {
+            Column {
+                var mode by remember { mutableStateOf(com.thousandlabs.eternalpose.data.IconSwitcher.mode()) }
+                Text("L'icône change toute seule selon l'heure, même sans ouvrir l'appli : matin (6 h), midi (12 h), soir (18 h), nuit (21 h). Vous pouvez aussi en garder une seule.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    FilterChip(mode < 0, { mode = -1; com.thousandlabs.eternalpose.data.IconSwitcher.setMode(-1) }, label = { Text("Selon l'heure") })
+                    com.thousandlabs.eternalpose.data.AppIcon.entries.forEachIndexed { i, ic ->
+                        FilterChip(mode == i, { mode = i; com.thousandlabs.eternalpose.data.IconSwitcher.setMode(i) }, label = { Text(ic.moment) })
+                    }
+                }
+                Text("Le changement se fait quand vous quittez l'appli.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -201,6 +219,8 @@ val GUIDE = listOf(
         "Ce que vous supprimez va d'abord dans la corbeille (dossier caché .EternalPose). Vous pouvez le restaurer à son emplacement d'origine. Il est effacé tout seul après le délai choisi. Les éléments d'Android/data sont toujours supprimés définitivement.",
     "Faire relire un dossier par Android" to
         "Si la galerie ou les fenêtres d'enregistrement ne montrent pas un dossier à jour, ouvrez-le puis menu › « Faire relire ce dossier par Android ».",
+    "L'icône qui change avec l'heure" to
+        "Quatre icônes se relaient toutes seules, même si vous n'ouvrez pas l'appli : matin dès 6 h, midi dès 12 h, soir dès 18 h, nuit dès 21 h. Réglages › Icône de l'appli permet d'en garder une seule. Le changement se fait quand l'appli n'est pas à l'écran.",
     "Confidentialité" to
         "Eternal Pose fonctionne entièrement sur le téléphone. Internet sert seulement à vérifier les mises à jour sur GitHub. Aucune publicité, aucune donnée envoyée.",
 )

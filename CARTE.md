@@ -21,13 +21,16 @@ Sources : `app/src/main/java/com/thousandlabs/eternalpose/` (abrégé `K/`).
 | Corbeille (écran) | K/ui/TrashScreen.kt | |
 | Réglages, guide intégré, lien GitHub | K/ui/SettingsScreen.kt | `GUIDE`, `REPO_URL` |
 | Couleurs, verdicts, types | K/ui/Theme.kt | `verdictColor`, `kindColor` |
-| Icône | res/drawable/icon_fond.xml, icon_pose.xml, icon_mono.xml | |
+| Icônes (4 fonds, premier plan commun) | res/drawable/icon_fond_a..d.xml, icon_pose.xml, icon_mono.xml ; mipmap ic_launcher_a..d | |
+| Changement d'icône selon l'heure | K/data/IconSwitcher.kt ; alias `IconeA..D` du manifeste | `forHour`, `schedule` |
 
 ## À mettre à jour à chaque changement visible
 
 `GUIDE` dans SettingsScreen.kt, README (fonctions et Nouveautés), cette carte si un fichier change de rôle.
 
 ## Pièges
+
+- L'icône active au départ est `IconeB` (midi) dans le manifeste et dans `isEnabled` : changer les deux ensemble. Le lanceur passe par les alias, pas par MainActivity.
 
 - Ne jamais renommer une clé de `Prefs` ni le fichier `corbeille.json` : réglages et corbeille seraient perdus.
 - Android/data et Android/obb : `listFiles()` renvoie vide sans Shizuku ; tout passe par `ShizukuBridge` quand il est prêt. Les suppressions y sont définitives.
