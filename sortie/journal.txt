@@ -1,0 +1,31 @@
+4163
+total 152
+drwxrws--- 3 u0_a205  media_rw  4096 2026-12-28 17:31 .EternalPose
+drwxrws--- 3 u0_a205  media_rw  4096 2026-12-28 17:27 .backups
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:27 Alarms
+drwxrws--x 5 media_rw media_rw  4096 2026-12-28 17:27 Android
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:27 Audiobooks
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:27 DCIM
+drwxrws--- 3 u0_a205  media_rw  4096 2026-12-28 17:27 Documents
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:31 Download
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:31 Movies
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:31 Music
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:27 Notifications
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:31 Pictures
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:27 Podcasts
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:27 Recordings
+drwxrws--- 2 u0_a205  media_rw  4096 2026-12-28 17:27 Ringtones
+-rw-rw---- 1 u0_a205  media_rw 25183 2026-12-28 17:32 u.xml
+--- fichiers de l'utilisateur après nettoyage (doivent rester) ---
+/sdcard/Documents/Projet:
+Logs
+Temp
+notes.log
+
+/sdcard/Documents/Projet/Logs:
+rapport.txt
+
+/sdcard/Documents/Projet/Temp:
+brouillon.txt
+/sdcard/Android
+/sdcard/Android/media
