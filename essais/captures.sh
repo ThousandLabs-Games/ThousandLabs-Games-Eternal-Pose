@@ -72,6 +72,10 @@ tap "Nettoyer" -1; sleep 6; cap nettoye
 tap "Fichiers"; sleep 1; tap "Stockage"; sleep 1; cap apres_nettoyage
 tap "Corbeille"; sleep 1; cap corbeille
 tap "Réglages"; sleep 1; cap reglages
+tap "Selon l'heure"; sleep 1; cap icone
+adb shell input swipe 540 1800 540 600 400; sleep 1; cap icone_bas; retour
+tap "Fichiers"; sleep 1; tap "Afficher en grille"; sleep 2; cap grille; tap "Afficher en liste"; sleep 1
+tap "Réglages"; sleep 1
 tap "Sombre"; sleep 1; tap "Accueil"; sleep 1; cap accueil_sombre
 tap "Fichiers"; sleep 1; cap fichiers_sombre
 adb logcat -d -v brief AndroidRuntime:E *:S | tail -200 > captures/journal.txt

@@ -18,7 +18,8 @@ Dernière version : [Releases](https://github.com/ThousandLabs-Games/ThousandLab
 - **Explorateur complet** : copier, déplacer, renommer, compresser et extraire des ZIP, partager, ouvrir avec, recherche, tri, favoris, fichiers cachés.
 - **Corbeille** avec restauration, effacée après 7, 30 ou 90 jours.
 - **Android/data et Android/obb** avec Shizuku (facultatif).
-- Quatre icônes (matin, midi, soir, nuit) qui changent toutes seules selon l'heure, ou une icône fixe au choix.
+- Quatre icônes (matin, midi, soir, nuit) qui changent toutes seules en arrière-plan, selon un emploi du temps réglable (heures, ordre, plages), ou une icône fixe au choix.
+- Vue en liste ou en grille, anneau de stockage par type de fichier.
 - Thème clair, sombre ou automatique. Chaque fonction importante peut être désactivée dans les réglages.
 
 ## Shizuku (facultatif)
@@ -31,4 +32,5 @@ Tout fonctionne sur le téléphone. Internet sert uniquement à vérifier les mi
 
 ## Nouveautés
 
+- **Interface et icônes** : emploi du temps des icônes réglable, changement en arrière-plan plus fiable (comme les autres applis Thousand Labs), vue en grille, accueil et nettoyage redessinés.
 - **1.0** : première version.

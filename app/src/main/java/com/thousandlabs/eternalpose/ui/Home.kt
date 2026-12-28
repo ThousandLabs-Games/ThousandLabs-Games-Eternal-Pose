@@ -77,9 +77,14 @@ fun HomeScreen(onOpenFolder: (String) -> Unit, onCleanup: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 4.dp)) {
-            Text("Eternal Pose", style = MaterialTheme.typography.titleLarge)
-            Text("Savoir ce que contient votre téléphone, et faire le ménage.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.thousandlabs.eternalpose.data.IconSwitcher.version.intValue
+            IconPreview(com.thousandlabs.eternalpose.data.IconSwitcher.wanted(), 46.dp)
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text("Eternal Pose", style = MaterialTheme.typography.titleLarge)
+                Text("Savoir ce que contient votre téléphone, et faire le ménage.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
 
         val u = update
@@ -106,15 +111,19 @@ fun HomeScreen(onOpenFolder: (String) -> Unit, onCleanup: () -> Unit) {
         // Stockage
         Panel {
             Column {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(FileOps.formatSize(used), style = MaterialTheme.typography.titleLarge)
-                    Text("  utilisés sur ${FileOps.formatSize(total)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StorageRing(r?.kindSizes, used, total)
+                    Spacer(Modifier.width(18.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("STOCKAGE INTERNE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(4.dp))
+                        Text(FileOps.formatSize(used), style = MaterialTheme.typography.titleLarge)
+                        Text("utilisés sur ${FileOps.formatSize(total)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
+                        Text("${FileOps.formatSize(free)} libres", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                            color = if (total > 0 && free.toFloat() / total < 0.1f) MaterialTheme.colorScheme.error else verdictColor(com.thousandlabs.eternalpose.data.Verdict.SAFE))
+                    }
                 }
-                Spacer(Modifier.height(10.dp))
-                if (r != null && r.scannedSize > 0) KindBar(r.kindSizes, used)
-                else LinearProgressIndicator(progress = { if (total > 0) used.toFloat() / total else 0f }, modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)))
-                Spacer(Modifier.height(6.dp))
-                Text("${FileOps.formatSize(free)} libres", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (r != null) {
                     Spacer(Modifier.height(12.dp))
                     Kind.entries.filter { (r.kindSizes[it] ?: 0L) > 0 }.sortedByDescending { r.kindSizes[it] }.forEach { k ->
@@ -126,7 +135,7 @@ fun HomeScreen(onOpenFolder: (String) -> Unit, onCleanup: () -> Unit) {
                     }
                     val other = used - r.scannedSize
                     if (other > 0) Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Dot(MaterialTheme.colorScheme.outlineVariant); Spacer(Modifier.width(10.dp))
+                        Dot(MaterialTheme.colorScheme.outline); Spacer(Modifier.width(10.dp))
                         Text("Système et applis", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                         Text(FileOps.formatSize(other), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -183,19 +192,20 @@ fun HomeScreen(onOpenFolder: (String) -> Unit, onCleanup: () -> Unit) {
         SectionTitle("Raccourcis")
         val root = FileOps.rootPath
         val waNew = "$root/Android/media/com.whatsapp/WhatsApp/Media"
+        data class Sc(val icon: ImageVector, val label: String, val path: String, val tint: androidx.compose.ui.graphics.Color)
         val shortcuts = listOf(
-            Triple(Icons.Outlined.Download, "Téléchargements", "$root/Download"),
-            Triple(Icons.Outlined.CameraAlt, "Appareil photo", "$root/DCIM"),
-            Triple(Icons.Outlined.Image, "Images", "$root/Pictures"),
-            Triple(Icons.Outlined.Description, "Documents", "$root/Documents"),
-            Triple(Icons.AutoMirrored.Outlined.Chat, "WhatsApp", if (File(waNew).exists()) waNew else "$root/WhatsApp"),
-            Triple(Icons.Outlined.MusicNote, "Musique", "$root/Music"),
-            Triple(Icons.Outlined.Movie, "Vidéos", "$root/Movies"),
-            Triple(Icons.Outlined.Bluetooth, "Bluetooth", "$root/Bluetooth"),
-        ).filter { File(it.third).exists() }
+            Sc(Icons.Outlined.Download, "Téléchargements", "$root/Download", kindColor(Kind.DOC)),
+            Sc(Icons.Outlined.CameraAlt, "Appareil photo", "$root/DCIM", kindColor(Kind.IMAGE)),
+            Sc(Icons.Outlined.Image, "Images", "$root/Pictures", kindColor(Kind.IMAGE)),
+            Sc(Icons.Outlined.Description, "Documents", "$root/Documents", kindColor(Kind.PDF)),
+            Sc(Icons.AutoMirrored.Outlined.Chat, "WhatsApp", if (File(waNew).exists()) waNew else "$root/WhatsApp", kindColor(Kind.APK)),
+            Sc(Icons.Outlined.MusicNote, "Musique", "$root/Music", kindColor(Kind.AUDIO)),
+            Sc(Icons.Outlined.Movie, "Vidéos", "$root/Movies", kindColor(Kind.VIDEO)),
+            Sc(Icons.Outlined.Bluetooth, "Bluetooth", "$root/Bluetooth", kindColor(Kind.CODE)),
+        ).filter { File(it.path).exists() }
         shortcuts.chunked(4).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                row.forEach { (icon, label, p) -> Shortcut(icon, label, Modifier.weight(1f)) { onOpenFolder(p) } }
+                row.forEach { sc -> Shortcut(sc.icon, sc.label, Modifier.weight(1f), sc.tint) { onOpenFolder(sc.path) } }
                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -229,6 +239,39 @@ fun HomeScreen(onOpenFolder: (String) -> Unit, onCleanup: () -> Unit) {
     }
 }
 
+/** Anneau du stockage : une couleur par type de fichier, le pourcentage au centre. */
+@Composable
+private fun StorageRing(sizes: Map<Kind, Long>?, used: Long, total: Long) {
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val other = MaterialTheme.colorScheme.outline
+    val primary = MaterialTheme.colorScheme.primary
+    val t = total.coerceAtLeast(1).toFloat()
+    Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.size(112.dp)) {
+            val stroke = 14.dp.toPx()
+            val inset = stroke / 2
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+            val tl = androidx.compose.ui.geometry.Offset(inset, inset)
+            val st = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Butt)
+            drawArc(track, 0f, 360f, false, tl, arcSize, style = st)
+            var start = -90f
+            if (sizes != null && sizes.isNotEmpty()) {
+                Kind.entries.filter { (sizes[it] ?: 0L) > 0 }.sortedByDescending { sizes[it] }.forEach { k ->
+                    val sweep = (sizes[k] ?: 0L) / t * 360f
+                    if (sweep > 0.5f) { drawArc(kindColor(k), start, sweep - 0.6f, false, tl, arcSize, style = st); start += sweep }
+                }
+                val rest = (used - sizes.values.sum()).coerceAtLeast(0) / t * 360f
+                if (rest > 0.5f) drawArc(other, start, rest, false, tl, arcSize, style = st)
+            } else drawArc(primary, start, used / t * 360f, false, tl, arcSize, style = st)
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("${(used / t * 100).toInt()} %", style = MaterialTheme.typography.titleLarge)
+            Text("utilisé", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Suppress("unused")
 @Composable
 private fun KindBar(sizes: Map<Kind, Long>, used: Long) {
     val total = used.coerceAtLeast(1)
@@ -243,13 +286,13 @@ private fun KindBar(sizes: Map<Kind, Long>, used: Long) {
 }
 
 @Composable
-private fun Shortcut(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun Shortcut(icon: ImageVector, label: String, modifier: Modifier, tint: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
     Column(
         modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = tint)
         }
         Spacer(Modifier.height(6.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

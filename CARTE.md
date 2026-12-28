@@ -22,7 +22,7 @@ Sources : `app/src/main/java/com/thousandlabs/eternalpose/` (abrégé `K/`).
 | Réglages, guide intégré, lien GitHub | K/ui/SettingsScreen.kt | `GUIDE`, `REPO_URL` |
 | Couleurs, verdicts, types | K/ui/Theme.kt | `verdictColor`, `kindColor` |
 | Icônes (4 fonds, premier plan commun) | res/drawable/icon_fond_a..d.xml, icon_pose.xml, icon_mono.xml ; mipmap ic_launcher_a..d | |
-| Changement d'icône selon l'heure | K/data/IconSwitcher.kt ; alias `IconeA..D` du manifeste | `forHour`, `schedule` |
+| Changement d'icône selon l'heure (plages réglables, moment propice) | K/data/IconSwitcher.kt, K/ui/IconScreen.kt ; alias `IconeA..D` du manifeste | `slots`, `goodMoment`, `schedule` |
 
 ## À mettre à jour à chaque changement visible
 

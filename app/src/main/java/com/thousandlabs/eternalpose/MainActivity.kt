@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
@@ -88,17 +93,30 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        com.thousandlabs.eternalpose.data.IconSwitcher.appVisible = true
+        com.thousandlabs.eternalpose.data.IconSwitcher.alive = true
+        com.thousandlabs.eternalpose.data.IconSwitcher.foreground = true
+        com.thousandlabs.eternalpose.data.IconSwitcher.backgroundSince = 0L
         access.value = FileOps.hasAllFilesAccess() && legacyGranted()
         ShizukuBridge.refresh()
         Updater.onAppResumed(this)
         if (access.value) Explorer.reload()
     }
 
-    override fun onPause() {
-        super.onPause()
-        com.thousandlabs.eternalpose.data.IconSwitcher.appVisible = false
-        if (!isChangingConfigurations) com.thousandlabs.eternalpose.data.IconSwitcher.apply(this)
+    override fun onStop() {
+        super.onStop()
+        val ic = com.thousandlabs.eternalpose.data.IconSwitcher
+        ic.foreground = false
+        if (!isChangingConfigurations) {
+            ic.backgroundSince = System.currentTimeMillis()
+            if (ic.needsChange(this)) runCatching { ic.scheduleSoon(applicationContext) }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        val ic = com.thousandlabs.eternalpose.data.IconSwitcher
+        if (!isChangingConfigurations) ic.alive = false
+        if (isFinishing && !isChangingConfigurations) runCatching { ic.apply(applicationContext) }
     }
 
     private fun askAccess() {
@@ -121,17 +139,18 @@ class MainActivity : ComponentActivity() {
         val msg = Toasts.message.value
         LaunchedEffect(msg) { if (msg != null) { snack.showSnackbar(msg); Toasts.message.value = null } }
         val tabs = listOf(
-            Triple("Accueil", Icons.Outlined.Home, 0), Triple("Fichiers", Icons.Outlined.Folder, 1),
-            Triple("Nettoyer", Icons.Outlined.CleaningServices, 2), Triple("Corbeille", Icons.Outlined.Delete, 3),
-            Triple("Réglages", Icons.Outlined.Settings, 4),
+            Triple("Accueil", Icons.Outlined.Home to Icons.Filled.Home, 0), Triple("Fichiers", Icons.Outlined.Folder to Icons.Filled.Folder, 1),
+            Triple("Nettoyer", Icons.Outlined.CleaningServices to Icons.Filled.CleaningServices, 2), Triple("Corbeille", Icons.Outlined.Delete to Icons.Filled.Delete, 3),
+            Triple("Réglages", Icons.Outlined.Settings to Icons.Filled.Settings, 4),
         )
         Scaffold(
             snackbarHost = { SnackbarHost(snack) },
             bottomBar = {
-                NavigationBar {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                     tabs.forEach { (label, icon, i) ->
-                        NavigationBarItem(selected = Nav.tab.intValue == i, onClick = { Nav.tab.intValue = i },
-                            icon = { Icon(icon, null) }, label = { Text(label, maxLines = 1) })
+                        val sel = Nav.tab.intValue == i
+                        NavigationBarItem(selected = sel, onClick = { Nav.tab.intValue = i },
+                            icon = { Icon(if (sel) icon.second else icon.first, null) }, label = { Text(label, maxLines = 1) })
                     }
                 }
             },

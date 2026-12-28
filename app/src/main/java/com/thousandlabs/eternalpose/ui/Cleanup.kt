@@ -15,6 +15,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.FolderOff
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.outlined.Android
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Info
@@ -109,6 +119,18 @@ fun CleanupScreen(onOpenFolder: (String) -> Unit) {
                     }
                     TextButton(onClick = { analyse() }, enabled = !Scanner.running.value) { Text("Relancer") }
                 }
+                val pre = r.categories.filterKeys { it != Category.GHOSTS }.values.flatten().filter { it.preselected }.distinctBy { it.path }.sumOf { it.size }
+                Panel {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("À RÉCUPÉRER SANS RISQUE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text(FileOps.formatSize(pre), style = MaterialTheme.typography.titleLarge)
+                            Text("${r.files} fichiers analysés · ${r.ghosts.size} dossier${if (r.ghosts.size > 1) "s" else ""} fantôme${if (r.ghosts.size > 1) "s" else ""}",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(Icons.Outlined.CleaningServices, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(34.dp))
+                    }
+                }
                 if (Scanner.running.value) {
                     Text(Scanner.progress.value, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp))
@@ -121,6 +143,12 @@ fun CleanupScreen(onOpenFolder: (String) -> Unit) {
                     Panel(Modifier.clickable(enabled = items.isNotEmpty()) { expanded[cat] = !open }) {
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                val (ic, col) = catLook(cat)
+                                androidx.compose.foundation.layout.Box(
+                                    Modifier.size(42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(col.copy(alpha = 0.14f)),
+                                    contentAlignment = Alignment.Center,
+                                ) { Icon(ic, null, tint = col) }
+                                Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(cat.title, style = MaterialTheme.typography.titleMedium)
                                     Text(
@@ -240,4 +268,17 @@ private fun CleanRow(it: Scanner.Item, checked: Boolean, onToggle: () -> Unit, o
         }
         if (onInfo != null) IconButton(onClick = onInfo) { Icon(Icons.Outlined.Info, "Fiche", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
+}
+
+@Composable
+private fun catLook(c: Category): Pair<androidx.compose.ui.graphics.vector.ImageVector, androidx.compose.ui.graphics.Color> = when (c) {
+    Category.GHOSTS -> Icons.Outlined.Layers to verdictColor(com.thousandlabs.eternalpose.data.Verdict.UNKNOWN)
+    Category.EMPTY -> Icons.Outlined.FolderOff to verdictColor(com.thousandlabs.eternalpose.data.Verdict.EMPTY)
+    Category.LEFTOVERS -> Icons.Outlined.Apps to verdictColor(com.thousandlabs.eternalpose.data.Verdict.LEFTOVER)
+    Category.JUNK -> Icons.Outlined.CleaningServices to verdictColor(com.thousandlabs.eternalpose.data.Verdict.SAFE)
+    Category.WHATSAPP -> Icons.AutoMirrored.Outlined.Chat to kindColor(com.thousandlabs.eternalpose.data.Kind.APK)
+    Category.APK -> Icons.Outlined.Android to kindColor(com.thousandlabs.eternalpose.data.Kind.APK)
+    Category.LARGE -> Icons.Outlined.Storage to kindColor(com.thousandlabs.eternalpose.data.Kind.VIDEO)
+    Category.DUPLICATES -> Icons.Outlined.ContentCopy to kindColor(com.thousandlabs.eternalpose.data.Kind.DOC)
+    Category.OLD_DOWNLOADS -> Icons.Outlined.Download to kindColor(com.thousandlabs.eternalpose.data.Kind.ARCHIVE)
 }

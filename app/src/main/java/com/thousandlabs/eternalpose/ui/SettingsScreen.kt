@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.FilterChip
@@ -51,6 +52,8 @@ fun SettingsScreen() {
     val ctx = LocalContext.current
     val update by Updater.state.collectAsState()
     fun open(url: String) = runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    var showIcon by remember { mutableStateOf(false) }
+    if (showIcon) { IconScreen(onBack = { showIcon = false }); return }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text("Réglages", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 20.dp, top = 20.dp))
@@ -72,19 +75,16 @@ fun SettingsScreen() {
         }
 
         SectionTitle("Icône de l'appli")
-        Panel {
-            Column {
-                var mode by remember { mutableStateOf(com.thousandlabs.eternalpose.data.IconSwitcher.mode()) }
-                Text("L'icône change toute seule selon l'heure, même sans ouvrir l'appli : matin (6 h), midi (12 h), soir (18 h), nuit (21 h). Vous pouvez aussi en garder une seule.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    FilterChip(mode < 0, { mode = -1; com.thousandlabs.eternalpose.data.IconSwitcher.setMode(-1) }, label = { Text("Selon l'heure") })
-                    com.thousandlabs.eternalpose.data.AppIcon.entries.forEachIndexed { i, ic ->
-                        FilterChip(mode == i, { mode = i; com.thousandlabs.eternalpose.data.IconSwitcher.setMode(i) }, label = { Text(ic.moment) })
-                    }
+        Panel(Modifier.clickable { showIcon = true }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                com.thousandlabs.eternalpose.data.IconSwitcher.version.intValue
+                IconPreview(com.thousandlabs.eternalpose.data.IconSwitcher.wanted(), 48.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(if (com.thousandlabs.eternalpose.data.IconSwitcher.fixed < 0) "Selon l'heure" else "Icône fixe", style = MaterialTheme.typography.bodyLarge)
+                    Text("Emploi du temps des quatre icônes, changement en arrière-plan", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text("Le changement se fait quand vous quittez l'appli.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -220,7 +220,7 @@ val GUIDE = listOf(
     "Faire relire un dossier par Android" to
         "Si la galerie ou les fenêtres d'enregistrement ne montrent pas un dossier à jour, ouvrez-le puis menu › « Faire relire ce dossier par Android ».",
     "L'icône qui change avec l'heure" to
-        "Quatre icônes se relaient toutes seules, même si vous n'ouvrez pas l'appli : matin dès 6 h, midi dès 12 h, soir dès 18 h, nuit dès 21 h. Réglages › Icône de l'appli permet d'en garder une seule. Le changement se fait quand l'appli n'est pas à l'écran.",
+        "Quatre icônes se relaient toutes seules, même si vous n'ouvrez pas l'appli : matin dès 6 h, midi dès 12 h, soir dès 18 h, nuit dès 21 h. Dans Réglages › Icône de l'appli, vous pouvez changer les heures et l'ordre des icônes, ajouter des plages ou garder une seule icône. Le changement ne se fait jamais pendant que vous utilisez l'appli. Sur un Tecno, autorisez l'appli en arrière-plan (bouton dans le même écran) pour que l'icône change bien à l'heure.",
     "Confidentialité" to
         "Eternal Pose fonctionne entièrement sur le téléphone. Internet sert seulement à vérifier les mises à jour sur GitHub. Aucune publicité, aucune donnée envoyée.",
 )

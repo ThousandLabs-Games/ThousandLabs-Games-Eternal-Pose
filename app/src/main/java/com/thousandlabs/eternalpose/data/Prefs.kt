@@ -45,6 +45,8 @@ object Prefs {
     fun setBool(key: String, v: Boolean) { sp.edit().putBoolean(key, v).apply() }
     fun getInt(key: String, def: Int) = sp.getInt(key, def)
     fun getBool(key: String, def: Boolean) = sp.getBoolean(key, def)
+    fun getString(key: String, def: String): String = sp.getString(key, def) ?: def
+    fun setString(key: String, v: String) { sp.edit().putString(key, v).apply() }
     fun getLong(key: String, def: Long) = sp.getLong(key, def)
     fun setLong(key: String, v: Long) { sp.edit().putLong(key, v).apply() }
 

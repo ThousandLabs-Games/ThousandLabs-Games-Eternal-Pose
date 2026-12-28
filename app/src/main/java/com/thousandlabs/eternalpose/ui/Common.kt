@@ -160,6 +160,31 @@ fun EntryRow(
     }
 }
 
+/** Vignette de la vue en grille. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun EntryTile(e: Entry, label: Pair<String, Verdict>?, selected: Boolean, selectionMode: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val bg = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f) else Color.Transparent
+    Column(
+        Modifier.padding(4.dp).clip(RoundedCornerShape(14.dp)).background(bg)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box {
+            FileThumb(e, 64)
+            if (selectionMode) Icon(
+                if (selected) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked, null,
+                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                modifier = Modifier.align(Alignment.TopEnd).size(20.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surface),
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(e.name, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (label != null) { Spacer(Modifier.height(3.dp)); VerdictChip(label.second, label.first) }
+    }
+}
+
 @Composable
 fun ConfirmDialog(title: String, text: String, confirm: String, danger: Boolean = false, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -214,10 +239,11 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
+        tonalElevation = 0.dp,
         shadowElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
     ) { Box(Modifier.padding(16.dp)) { content() } }
 }
 

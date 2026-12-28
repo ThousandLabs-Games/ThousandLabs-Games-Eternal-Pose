@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -39,7 +42,9 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.FolderZip
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
@@ -53,6 +58,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -253,6 +259,9 @@ fun ExplorerScreen(onOpenSettings: () -> Unit) {
                             entries?.let { Text("${it.size} élément${if (it.size > 1) "s" else ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                         IconButton(onClick = { searching = true }) { Icon(Icons.Outlined.Search, "Chercher") }
+                        IconButton(onClick = { Prefs.update(Prefs.grid, "grid", !Prefs.grid.value) }) {
+                            Icon(if (Prefs.grid.value) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView, if (Prefs.grid.value) "Afficher en liste" else "Afficher en grille")
+                        }
                         IconButton(onClick = { sortDialog = true }) { Icon(Icons.AutoMirrored.Outlined.Sort, "Trier") }
                         Box {
                             IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Plus") }
@@ -293,32 +302,51 @@ fun ExplorerScreen(onOpenSettings: () -> Unit) {
                 list.isEmpty() -> if (searching) {
                     if (!searchRunning && query.length >= 2 && searchJob != null) EmptyState(Icons.Outlined.Search, "Aucun résultat", "Rien ne correspond à « $query » ici.")
                 } else EmptyState(Icons.Outlined.FolderOff, "Dossier vide", "Ce dossier ne contient rien" + (if (!showHidden) " de visible. Des fichiers cachés peuvent exister." else "."))
-                else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                    items(list, key = { it.path }) { e ->
-                        val sub = buildString {
-                            if (searching) append(FileOps.displayPath(e.path.substringBeforeLast('/'))).append(" · ")
-                            if (e.isDir) {
-                                val s = sizes[e.path]
-                                if (s != null) append(FileOps.formatSize(s)).append(" · ")
-                                if (e.childCount >= 0) append("${e.childCount} élément${if (e.childCount > 1) "s" else ""}")
-                            } else append(FileOps.formatSize(e.size)).append(" · ").append(FileOps.formatDay(e.modified))
-                        }
-                        val label = if (Prefs.explanations.value) remember(e.path, e.childCount) { Knowledge.quickLabel(e) } else null
-                        EntryRow(
-                            e, sub, label,
-                            selected = e.path in selection,
-                            selectionMode = selectionMode,
-                            onClick = {
-                                if (selectionMode) { if (e.path in selection) selection.remove(e.path) else selection[e.path] = e }
-                                else { if (searching && e.isDir) { searching = false; query = ""; results = emptyList() }; openEntry(e) }
-                            },
-                            onLongClick = { if (e.path in selection) selection.remove(e.path) else selection[e.path] = e },
-                            onMore = { actionFor = e },
-                            onInfo = if (Prefs.explanations.value) ({ infoFor = e }) else null,
-                        )
+                else -> {
+                    val onClickE: (Entry) -> Unit = { e ->
+                        if (selectionMode) { if (e.path in selection) selection.remove(e.path) else selection[e.path] = e }
+                        else { if (searching && e.isDir) { searching = false; query = ""; results = emptyList() }; openEntry(e) }
                     }
-                    item { Spacer(Modifier.height(96.dp)) }
+                    val onLongE: (Entry) -> Unit = { e -> if (e.path in selection) selection.remove(e.path) else selection[e.path] = e }
+                    fun subOf(e: Entry) = buildString {
+                        if (searching) append(FileOps.displayPath(e.path.substringBeforeLast('/'))).append(" · ")
+                        if (e.isDir) {
+                            val s = sizes[e.path]
+                            if (s != null) append(FileOps.formatSize(s)).append(" · ")
+                            if (e.childCount >= 0) append("${e.childCount} élément${if (e.childCount > 1) "s" else ""}")
+                        } else append(FileOps.formatSize(e.size)).append(" · ").append(FileOps.formatDay(e.modified))
+                    }
+                    if (Prefs.grid.value && !searching) LazyVerticalGrid(
+                        columns = GridCells.Adaptive(104.dp), modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 96.dp),
+                    ) {
+                        items(list, key = { it.path }) { e ->
+                            val label = if (Prefs.explanations.value) remember(e.path, e.childCount) { Knowledge.quickLabel(e) } else null
+                            EntryTile(e, label, e.path in selection, selectionMode, onClick = { onClickE(e) }, onLongClick = { onLongE(e) })
+                        }
+                    } else LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                        items(list, key = { it.path }) { e ->
+                            val label = if (Prefs.explanations.value) remember(e.path, e.childCount) { Knowledge.quickLabel(e) } else null
+                            EntryRow(
+                                e, subOf(e), label,
+                                selected = e.path in selection,
+                                selectionMode = selectionMode,
+                                onClick = { onClickE(e) },
+                                onLongClick = { onLongE(e) },
+                                onMore = { actionFor = e },
+                                onInfo = if (Prefs.explanations.value) ({ infoFor = e }) else null,
+                            )
+                        }
+                        item { Spacer(Modifier.height(96.dp)) }
+                    }
                 }
+            }
+            if (!selectionMode && !searching && Explorer.clipboard.value.isEmpty() && !unreadable && !(FileOps.isRestricted(path) && !ShizukuBridge.ready())) {
+                FloatingActionButton(
+                    onClick = { newFolder = true },
+                    containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(18.dp),
+                ) { Icon(Icons.Outlined.CreateNewFolder, "Nouveau dossier") }
             }
         }
 
